@@ -1,79 +1,36 @@
-# Data Project Template
+# Melanoma Segmentation
 
-<a target="_blank" href="https://datalumina.com/">
-    <img src="https://img.shields.io/badge/Datalumina-Project%20Template-2856f7" alt="Datalumina Project" />
-</a>
+Accurately segment melanoma lesions in dermoscopic imagery using a U-Net-based deep learning workflow.
 
-## Cookiecutter Data Science
-This project template is a simplified version of the [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org) template, created to suit the needs of Datalumina and made available as a GitHub template.
+## Overview
+This project prepares the ISIC 2018 dermoscopy dataset, trains a convolutional neural network, and produces predicted lesion masks. It is designed for computer vision practitioners evaluating classic medical image segmentation techniques.
 
-## Adjusting .gitignore
+## Architecture
+Data ingestion and augmentation are handled with OpenCV and imgaug before saving NumPy arrays for repeatable experiments. A TensorFlow/Keras U-Net model is trained with callback-driven optimisation, and a lightweight inference script thresholds the predicted probability maps into binary masks for visual inspection.
 
-Ensure you adjust the `.gitignore` file according to your project needs. For example, since this is a template, the `/data/` folder is commented out and data will not be exlucded from source control:
+## Key techniques & patterns
+- U-Net style encoder–decoder with skip connections for dense pixel-wise prediction.
+- Extensive augmentation (flips and rotations) to diversify a limited clinical dataset.
+- Keras callbacks (model checkpointing, learning-rate scheduling, early stopping) to stabilise training.
+- OpenCV-based preprocessing and post-processing to resize imagery and align predictions with ground truth.
 
-```plaintext
-# exclude data from source control by default
-# /data/
+## Limitations & future work
+- File paths and hyperparameters are hard coded, limiting portability and reproducibility across environments.
+- Training and inference scripts operate imperatively, making parameter sweeps and experimentation cumbersome.
+- Evaluation metrics beyond accuracy are absent; adding Dice or Jaccard scores would improve medical relevance.
+- Model storage uses legacy `.keras` checkpoints and NumPy dumps; introducing a configuration-driven pipeline would modernise the workflow.
+
+## Project structure
 ```
-
-Typically, you want to exclude this folder if it contains either sensitive data that you do not want to add to version control or large files.
-
-## Duplicating the .env File
-To set up your environment variables, you need to duplicate the `.env.example` file and rename it to `.env`. You can do this manually or using the following terminal command:
-
-```bash
-cp .env.example .env # Linux, macOS, Git Bash, WSL
-copy .env.example .env # Windows Command Prompt
+melanoma-segmentation/
+├── data/                    # Raw, interim, processed, and external datasets
+├── models/                  # Persisted checkpoints and derived artefacts
+├── notebooks/               # Exploratory experimentation notebooks
+├── reports/                 # Generated figures and analysis outputs
+├── src/                     # Python package with training and inference code
+│   ├── dataset.py           # Dataset preparation and augmentation script
+│   ├── modeling/            # Model definition, training loop, and prediction helper
+│   ├── plots.py             # Placeholder for future visualisation utilities
+│   └── services/            # Placeholder for external integrations
+└── requirements.txt         # Python dependencies for the pipeline
 ```
-
-This command creates a copy of `.env.example` and names it `.env`, allowing you to configure your environment variables specific to your setup.
-
-
-## Project Organization
-
-```
-├── LICENSE            <- Open-source license if one is chosen
-├── README.md          <- The top-level README for developers using this project
-├── data
-│   ├── external       <- Data from third party sources
-│   ├── interim        <- Intermediate data that has been transformed
-│   ├── processed      <- The final, canonical data sets for modeling
-│   └── raw            <- The original, immutable data dump
-│
-├── models             <- Trained and serialized models, model predictions, or model summaries
-│
-├── notebooks          <- Jupyter notebooks. Naming convention is a number (for ordering),
-│                         the creator's initials, and a short `-` delimited description, e.g.
-│                         `1.0-jqp-initial-data-exploration`
-│
-├── references         <- Data dictionaries, manuals, and all other explanatory materials
-│
-├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-│   └── figures        <- Generated graphics and figures to be used in reporting
-│
-├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
-│                         generated with `pip freeze > requirements.txt`
-│
-└── src                         <- Source code for this project
-    │
-    ├── __init__.py             <- Makes src a Python module
-    │
-    ├── config.py               <- Store useful variables and configuration
-    │
-    ├── dataset.py              <- Scripts to download or generate data
-    │
-    ├── features.py             <- Code to create features for modeling
-    │
-    │    
-    ├── modeling                
-    │   ├── __init__.py 
-    │   ├── predict.py          <- Code to run model inference with trained models          
-    │   └── train.py            <- Code to train models
-    │
-    ├── plots.py                <- Code to create visualizations 
-    │
-    └── services                <- Service classes to connect with external platforms, tools, or APIs
-        └── __init__.py 
-```
-
---------

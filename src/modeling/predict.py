@@ -1,3 +1,5 @@
+"""Run inference with a trained melanoma segmentation model."""
+
 import numpy as np
 import tensorflow as tf
 import cv2
@@ -17,7 +19,7 @@ img = cv2.imread(imgTestPath)
 
 img2 = cv2.resize(img, (Width, Height))
 img2 = img2 / 255.0
-imgForModel = np.expand_dims(img2, axis=0)
+imgForModel = np.expand_dims(img2, axis=0)  # Add batch dimension expected by Keras.
 
 print(img2.shape)
 print(imgForModel.shape)
@@ -34,7 +36,7 @@ print(resultMask.shape)
 # this will create a predicted mask !!!
 
 resultMask[resultMask <= 0.5] = 0
-resultMask[resultMask > 0.5] = 255
+resultMask[resultMask > 0.5] = 255  # Threshold probabilities to a binary mask.
 
 scale_precent = 25
 width = int(img.shape[1] * scale_precent / 100)
