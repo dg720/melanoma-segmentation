@@ -1,3 +1,18 @@
+"""Utility script for preparing the ISIC 2018 melanoma segmentation dataset.
+
+This module demonstrates how the raw training and validation images from the
+International Skin Imaging Collaboration (ISIC) 2018 challenge are normalised,
+augmented, and saved to ``.npy`` archives that can be consumed by the training
+pipeline. The code intentionally retains the notebook-style imperative
+structure used in the original experiment, but it now documents the intent of
+each step so that the transformation process can be audited and reproduced.
+
+The data paths assume access to the ISIC 2018 challenge files that can be
+downloaded from https://challenge.isic-archive.com/data/#2018. Each original
+image has multiple lesion attribute masks that are leveraged here to build a
+binary segmentation dataset.
+"""
+
 # Search in Google : "ISIC Challenge Datasets 2018" and go to 2018 tab
 # Dataset : https://challenge.isic-archive.com/data/#2018
 # 2594 images and 12970 corresponding ground truth response masks (5 for each image)
@@ -99,7 +114,7 @@ for imgFile, imgMask in tqdm(zip(listofImages, listOfMasks), total=len(listofIma
 
     mask = cv2.imread(imgMask, cv2.IMREAD_GRAYSCALE)
     mask = cv2.resize(mask, (Width, Height))
-    mask[mask > 0] = 1
+    mask[mask > 0] = 1  # Binarise mask so the network learns foreground vs. background only.
     maskImages.append(mask)
 
     # data augmentation
@@ -124,7 +139,7 @@ for imgFile, imgMask in tqdm(zip(listofImages, listOfMasks), total=len(listofIma
 
 allImagesNP = np.array(allImages)
 maskImagesNP = np.array(maskImages)
-maskImagesNP = maskImagesNP.astype(int)  # convert the values to Interger
+maskImagesNP = maskImagesNP.astype(int)  # Ensure masks persist as 0/1 integers on disk.
 
 print("Shapes of train Images and masks")
 print(allImagesNP.shape)
@@ -185,7 +200,7 @@ for imgFile, imgMask in tqdm(zip(listofImages, listOfMasks), total=len(listofIma
 
 allTestImagesNP = np.array(allTestImages)
 maskTestImagesNP = np.array(maskTestImages)
-maskTestImagesNP = maskTestImagesNP.astype(int)  # convert the values to Interger
+maskTestImagesNP = maskTestImagesNP.astype(int)  # Persist augmented masks as binary integers.
 
 print("Shapes of train Images and masks")
 print(allTestImagesNP.shape)
